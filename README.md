@@ -4,6 +4,14 @@
 
 [版本记录](CHANGELOG.md) · [使用手册](使用手册.html) · [模拟样例](examples) · [发布页](https://github.com/lqx7626-create/gov-pdf-extractor/releases)
 
+[下载 Windows x64 免安装版](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/GovPDF-v1.0.0-Windows-x64.zip) · [SHA-256 校验值](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/SHA256SUMS.txt)
+
+完整解压后双击「公文解析台.exe」。无需安装 Python。程序未签名，请核对来源和校验值。
+
+## 开源许可
+
+项目代码采用 [GNU AGPL 第 3 版](LICENSE)（AGPL-3.0-only）。[许可与对应源码](NOTICE.md)列出了本版源码和第三方组件信息。
+
 ## 功能
 
 - **可视化提取**　框选主标题、副标题、发文字号、发文机关、主送机关、日期和抄送等字段。切换样例查看候选与最终命中。
