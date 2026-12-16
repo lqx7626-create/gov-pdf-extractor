@@ -1,0 +1,667 @@
+{
+  "schema_version": "1.1",
+  "version": 1,
+  "name": "示例市完整公文",
+  "fields": [
+    {
+      "key": "attachments",
+      "name": "附件",
+      "type": "list"
+    },
+    {
+      "key": "cc",
+      "name": "抄送",
+      "type": "list"
+    },
+    {
+      "key": "custom_6196769435a745eba83e49676e76b5ad",
+      "name": "份数",
+      "type": "number"
+    },
+    {
+      "key": "doc_number",
+      "name": "发文字号",
+      "type": "text"
+    },
+    {
+      "key": "header_agency",
+      "name": "版头机关",
+      "type": "text"
+    },
+    {
+      "key": "issue_date",
+      "name": "成文日期",
+      "type": "date"
+    },
+    {
+      "key": "issuing_agency",
+      "name": "发文机关",
+      "type": "text"
+    },
+    {
+      "key": "main_title",
+      "name": "主标题",
+      "type": "text"
+    },
+    {
+      "key": "print_date",
+      "name": "印发日期",
+      "type": "date"
+    },
+    {
+      "key": "recipient",
+      "name": "主送机关",
+      "type": "list"
+    },
+    {
+      "key": "signing_agency",
+      "name": "落款单位",
+      "type": "text"
+    },
+    {
+      "key": "subtitle",
+      "name": "副标题",
+      "type": "text"
+    }
+  ],
+  "rules": [
+    {
+      "field": "attachments",
+      "field_name": "附件",
+      "description": "",
+      "data_type": "list",
+      "prefix": "附件",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.027647058823529413,
+          0.4987529691211401,
+          0.6141176470588235,
+          0.5876223422886357
+        ],
+        "anchor": "recipient",
+        "relation": "below"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "bbox_neighbor",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.11764705882352941,
+          0.5237529691211401,
+          0.49411764705882355,
+          0.5786223422886357
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "cc",
+      "field_name": "抄送",
+      "description": "",
+      "data_type": "list",
+      "prefix": "抄送",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.027647058823529413,
+          0.805166270783848,
+          0.6611764705882353,
+          0.8591187503479439
+        ],
+        "anchor": "issue_date",
+        "relation": "below"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "bbox_neighbor",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.11764705882352941,
+          0.830166270783848,
+          0.5411764705882353,
+          0.8501187503479439
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 0.875,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "custom_6196769435a745eba83e49676e76b5ad",
+      "field_name": "份数",
+      "description": "",
+      "data_type": "number",
+      "prefix": "份数",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.027647058823529413,
+          0.4537458432304038,
+          0.37210084033613444,
+          0.5025487080843601
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.11764705882352941,
+          0.4667458432304038,
+          0.25210084033613445,
+          0.48954870808436013
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "doc_number",
+      "field_name": "发文字号",
+      "description": "",
+      "data_type": "text",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": "first",
+        "region": [
+          0.1721008403361345,
+          0.07033254156769597,
+          0.8278991596638656,
+          0.27313538829957507
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "match": [
+        {
+          "type": "regex",
+          "enabled": true,
+          "value": "^[\\p{Han}A-Za-z]{1,24}[〔【\\[（(]\\d{4}[〕】\\]）)]\\d{1,9}号$"
+        }
+      ],
+      "logic": "all",
+      "max_len": 200,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "remove_spaces",
+        "normalize_docno"
+      ],
+      "validate": "number_format",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.3521008403361345,
+          0.16033254156769597,
+          0.6478991596638656,
+          0.18313538829957504
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.025,
+      "max_lines": 4
+    },
+    {
+      "field": "header_agency",
+      "field_name": "版头机关",
+      "description": "",
+      "data_type": "text",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.15789915966386556,
+          0.046382422802850355,
+          0.8721008403361344,
+          0.1151377672209026
+        ],
+        "anchor": "doc_number",
+        "relation": "above"
+      },
+      "match": [
+        {
+          "type": "font_size_ratio",
+          "enabled": true,
+          "value": 1.74
+        },
+        {
+          "type": "centered",
+          "enabled": true,
+          "value": 0.08
+        }
+      ],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.24789915966386555,
+          0.05938242280285035,
+          0.7521008403361344,
+          0.1021377672209026
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.875,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "issue_date",
+      "field_name": "成文日期",
+      "description": "",
+      "data_type": "date",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": "all",
+        "region": [
+          0.39815126050420174,
+          0.49190023752969125,
+          1.0,
+          0.9347031023836475
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "match": [
+        {
+          "type": "regex",
+          "enabled": true,
+          "value": "^\\d{4}年\\d{1,2}月\\d{1,2}日$"
+        }
+      ],
+      "logic": "all",
+      "max_len": 200,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "remove_spaces",
+        "date_format"
+      ],
+      "validate": "calendar",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.5781512605042017,
+          0.7019002375296912,
+          0.8470588235294118,
+          0.7247031023836475
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.025,
+      "max_lines": 4
+    },
+    {
+      "field": "issuing_agency",
+      "field_name": "发文机关",
+      "description": "",
+      "data_type": "text",
+      "prefix": "发文机关",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.027647058823529413,
+          0.10814014251781473,
+          0.5435294117647058,
+          0.1540926402039879
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.11764705882352941,
+          0.12114014251781473,
+          0.4235294117647059,
+          0.1410926402039879
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 0.875,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "main_title",
+      "field_name": "主标题",
+      "description": "",
+      "data_type": "text",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": "first",
+        "region": [
+          0.07966386554621852,
+          0.09971496437054633,
+          0.9203361344537815,
+          0.3710688763616204
+        ],
+        "anchor": "doc_number",
+        "relation": "below"
+      },
+      "match": [
+        {
+          "type": "font_size_ratio",
+          "enabled": true,
+          "value": 1.2
+        },
+        {
+          "type": "centered",
+          "enabled": true,
+          "value": 0.08
+        },
+        {
+          "type": "bold",
+          "enabled": false,
+          "value": true
+        }
+      ],
+      "logic": "all",
+      "max_len": 200,
+      "allowed": [],
+      "select": "largest_font",
+      "merge": "bbox_neighbor",
+      "post": [
+        "trim",
+        "remove_spaces"
+      ],
+      "validate": "text",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.2596638655462185,
+          0.21971496437054633,
+          0.7403361344537815,
+          0.2510688763616204
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.375,
+      "gap": 0.025,
+      "max_lines": 4
+    },
+    {
+      "field": "print_date",
+      "field_name": "印发日期",
+      "description": "",
+      "data_type": "date",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.16294117647058823,
+          0.8812992874109263,
+          0.8670588235294118,
+          0.9272517669750223
+        ],
+        "anchor": "cc",
+        "relation": "below"
+      },
+      "match": [
+        {
+          "type": "regex",
+          "enabled": true,
+          "value": "\\d{4}年\\d{1,2}月\\d{1,2}日"
+        }
+      ],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.2529411764705882,
+          0.8942992874109263,
+          0.7470588235294118,
+          0.9142517669750223
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 0.875,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "recipient",
+      "field_name": "主送机关",
+      "description": "",
+      "data_type": "list",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.027647058823529413,
+          0.3164156769596199,
+          0.6141176470588235,
+          0.3880974016710585
+        ],
+        "anchor": "subtitle",
+        "relation": "below"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "bbox_neighbor",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.11764705882352941,
+          0.3254156769596199,
+          0.49411764705882355,
+          0.3790974016710585
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "signing_agency",
+      "field_name": "落款单位",
+      "description": "",
+      "data_type": "text",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.4478151260504202,
+          0.6390190023752969,
+          0.8729411764705882,
+          0.6878218672292533
+        ],
+        "anchor": "issue_date",
+        "relation": "above"
+      },
+      "match": [],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.5378151260504201,
+          0.6520190023752969,
+          0.7529411764705882,
+          0.6748218672292533
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.0,
+      "gap": 0.022,
+      "max_lines": 10
+    },
+    {
+      "field": "subtitle",
+      "field_name": "副标题",
+      "description": "",
+      "data_type": "text",
+      "prefix": "",
+      "mode": "feature",
+      "locate": {
+        "page": 1,
+        "region": [
+          0.23857142857142857,
+          0.2565961995249406,
+          0.7914285714285714,
+          0.30682422077967264
+        ],
+        "anchor": "main_title",
+        "relation": "below"
+      },
+      "match": [
+        {
+          "type": "font_size_ratio",
+          "enabled": true,
+          "value": 0.99
+        },
+        {
+          "type": "centered",
+          "enabled": true,
+          "value": 0.08
+        }
+      ],
+      "logic": "all",
+      "max_len": 10000,
+      "allowed": [],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "typed_value"
+      ],
+      "validate": "typed",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.32857142857142857,
+          0.2695961995249406,
+          0.6714285714285714,
+          0.29382422077967263
+        ],
+        "anchor": null,
+        "relation": "below"
+      },
+      "size_ratio": 1.062,
+      "gap": 0.022,
+      "max_lines": 10
+    }
+  ]
+}

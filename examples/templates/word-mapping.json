@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "target_type": "word",
+  "config": {
+    "sheet": "正文",
+    "mode": "word",
+    "start_row": 1,
+    "mappings": [
+      {
+        "field": "main_title",
+        "target": "placeholder:主标题",
+        "transform": []
+      },
+      {
+        "field": "doc_number",
+        "target": "bookmark:发文字号",
+        "transform": []
+      },
+      {
+        "field": "subtitle",
+        "target": "cell:1:2:2",
+        "transform": []
+      },
+      {
+        "field": "issuing_agency",
+        "target": "cell:1:4:2",
+        "transform": []
+      },
+      {
+        "field": "signing_agency",
+        "target": "cell:1:4:4",
+        "transform": []
+      },
+      {
+        "field": "recipient",
+        "target": "cell:1:5:2",
+        "transform": []
+      },
+      {
+        "field": "cc",
+        "target": "cell:1:6:2",
+        "transform": []
+      },
+      {
+        "field": "attachments",
+        "target": "cell:1:7:2",
+        "transform": []
+      },
+      {
+        "field": "custom_6196769435a745eba83e49676e76b5ad",
+        "target": "cell:1:8:2",
+        "transform": []
+      },
+      {
+        "field": "print_date",
+        "target": "cell:1:8:4",
+        "transform": []
+      },
+      {
+        "field": "header_agency",
+        "target": "cell:1:9:2",
+        "transform": []
+      },
+      {
+        "field": "issue_date",
+        "target": "placeholder:成文日期",
+        "transform": []
+      }
+    ],
+    "conflict_policy": "manual",
+    "on_miss": "review_queue"
+  }
+}

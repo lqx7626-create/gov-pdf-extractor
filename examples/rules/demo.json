@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "version": 1,
+  "name": "云岚公文",
+  "fields": [
+    {
+      "key": "doc_number",
+      "name": "发文字号",
+      "type": "text"
+    },
+    {
+      "key": "issue_date",
+      "name": "成文日期",
+      "type": "date"
+    },
+    {
+      "key": "main_title",
+      "name": "主标题",
+      "type": "text"
+    }
+  ],
+  "rules": [
+    {
+      "field": "doc_number",
+      "mode": "feature",
+      "locate": {
+        "page": "first",
+        "region": [
+          0.15865546218487397,
+          0.08695961995249407,
+          0.8413445378151261,
+          0.2897624666843731
+        ],
+        "anchor": null
+      },
+      "match": [
+        {
+          "type": "regex",
+          "enabled": true,
+          "value": "^[\\p{Han}A-Za-z]{1,24}[〔【\\[（(]\\d{4}[〕】\\]）)]\\d{1,9}号$"
+        }
+      ],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "remove_spaces",
+        "normalize_docno"
+      ],
+      "validate": "number_format",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.33865546218487397,
+          0.17695961995249407,
+          0.661344537815126,
+          0.19976246668437314
+        ],
+        "anchor": null
+      },
+      "size_ratio": 1.0,
+      "gap": 0.025,
+      "max_lines": 4
+    },
+    {
+      "field": "issue_date",
+      "mode": "feature",
+      "locate": {
+        "page": "all",
+        "region": [
+          0.4082352941176471,
+          0.5429691211401425,
+          1.0,
+          0.9857719859940989
+        ],
+        "anchor": null
+      },
+      "match": [
+        {
+          "type": "regex",
+          "enabled": true,
+          "value": "^\\d{4}年\\d{1,2}月\\d{1,2}日$"
+        }
+      ],
+      "select": "first",
+      "merge": "same_line",
+      "post": [
+        "trim",
+        "remove_spaces",
+        "date_format"
+      ],
+      "validate": "calendar",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.5882352941176471,
+          0.7529691211401425,
+          0.8571428571428571,
+          0.7757719859940989
+        ],
+        "anchor": null
+      },
+      "size_ratio": 1.0,
+      "gap": 0.025,
+      "max_lines": 4
+    },
+    {
+      "field": "main_title",
+      "mode": "feature",
+      "locate": {
+        "page": "first",
+        "region": [
+          0.07966386554621852,
+          0.1294061757719715,
+          0.9203361344537815,
+          0.40076008776304556
+        ],
+        "anchor": "doc_number"
+      },
+      "match": [
+        {
+          "type": "font_size_ratio",
+          "enabled": true,
+          "value": 1.2
+        },
+        {
+          "type": "centered",
+          "enabled": true,
+          "value": 0.08
+        },
+        {
+          "type": "bold",
+          "enabled": false,
+          "value": true
+        }
+      ],
+      "select": "largest_font",
+      "merge": "bbox_neighbor",
+      "post": [
+        "trim",
+        "remove_spaces"
+      ],
+      "validate": "text",
+      "fallback": "mark_review",
+      "sample": {
+        "page": 1,
+        "region": [
+          0.2596638655462185,
+          0.2494061757719715,
+          0.7403361344537815,
+          0.28076008776304556
+        ],
+        "anchor": null
+      },
+      "size_ratio": 1.375,
+      "gap": 0.025,
+      "max_lines": 4
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+.excel fieldset{padding:0;border:none;min-width:0;margin:0}
+.excel .bar,.jump,.resultbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.excel input,.excel button,.excel select,.excel label{font:inherit;font-size:13px;padding:6px 9px;border-radius:5px;max-width:100%;border:1px solid #d3dfe8}
+.excel input[type=number],.jump input,.mapping input{width:80px}
+.excel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,30%);background:white;border-radius:8px;border:1px solid #d3dfe8}
+.gridbox,.bindings{padding:15px;min-width:0}
+.gridbox small{display:block;margin:10px 0}.bindings{border-left:1px solid #d3dfe8;max-height:68vh;overflow:auto}
+.bindings h4{margin:14px 0 5px}.bindings button{margin:4px 4px 0 0}.bindings button[draggable=true]{cursor:grab;color:#116662;background:#eff9f7;border-color:#c5e6e0}
+.bindings button.selected,.bindings .generate{background:#006e69;color:white}
+.bindings .generate{width:100%;padding:9px;margin:8px 0}
+.doclist{max-height:135px;overflow:auto;margin-top:6px}
+.doclist label{background:white;color:inherit;display:block;border:none;padding:3px 0;overflow-wrap:anywhere}
+.mapping{padding:8px 0;border-top:1px solid #e3edf5}.mapping select{margin:4px}
+.worksheet{margin-top:12px;overflow:auto;max-height:51vh}
+.worksheet table{border-spacing:0;font-size:13px}
+.worksheet td,.worksheet th{min-width:112px;height:32px;padding:5px 8px;border-right:1px solid #dae3eb;border-bottom:1px solid #dae3eb;text-align:center;white-space:pre-line;overflow-wrap:anywhere}
+.worksheet th{background:#eef3f7;color:#506579;position:sticky;top:0;font-weight:500}
+.worksheet tr th:first-child{left:0;min-width:40px}.worksheet thead th{z-index:2}
+.worksheet .seed{background:#f2faff}.worksheet .filled{background:#f6f8fa;font-weight:bold}.worksheet .bound{color:#06655b;background:#d4f3e9;font-weight:bold}
+.worksheet td:hover{cursor:crosshair;box-shadow:inset 0 0 0 2px #1478cd}
+.resultbar{padding:10px 14px;background:#e2f5ee;margin-bottom:12px}.resultbar a{color:#00675f;padding:3px 6px}
+@media(max-width:860px){.excel-layout{display:block}.bindings{border-top:1px solid #dae3eb}}
+.wordPaper{max-height:53vh;overflow:auto;min-height:110px}.gridbox details button{margin:4px}.gridbox details summary{margin:8px 0}
