@@ -78,7 +78,7 @@ class Desktop:
         banner=tk.Frame(root,bg="#16334d",padx=24,pady=17)
         banner.pack(fill="x")
         tk.Label(banner,text=TITLE,bg="#16334d",fg="white",font=("Microsoft YaHei UI",18,"bold")).pack(side="left")
-        tk.Label(banner,text="Windows 本地版    1.0",bg="#16334d",fg="#c3d9e9",font=("Segoe UI",10)).pack(side="right")
+        tk.Label(banner,text="Windows 本地版    M8.6 目录版",bg="#16334d",fg="#c3d9e9",font=("Segoe UI",10)).pack(side="right")
         body=tk.Frame(root,bg="#f1f5f9",padx=24,pady=17)
         body.pack(fill="both")
         self.status=tk.StringVar(value="正在启动…")

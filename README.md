@@ -1,10 +1,30 @@
 # 公文解析台
 
-在本机框选政府公文 PDF 的文字，生成可复用的规则，批量填写 Excel 登记表和 Word 处理签。只读取 PDF 文字层，不调用 OCR、版面模型或大语言模型。
+## M9.6 源码测试版
+
+当前 main 分支包含 M9.6。发布页上的 v1.0.0 是早期版本。源码仓库不包含第三方 OCR 运行环境和模型。只处理文字层 PDF 时无需配置 OCR。
+
+档案目录增加首页署名、版次、出版日期、文件名核对和分类评分。按类型覆盖八项权重与写入门槛，可随目录方案导入导出。接口 GET /api/v1/catalog/scoring 返回教学类推荐权重。详情见使用手册。
+
+## M9.3 本地测试版
+
+在批量运行的档案目录中选择自动判断，或指定课件、讲义、教材、实验指南。逐份结果与 Excel 的「分类与档号」显示首页方向和封面判断。使用首页文字密度、相对字号、行距及标题标记判定，最多合并四行，保留每行来源。原有公文题名和教学资料均使用方案中的复核阈值。课后习题按教材归类，实践指南按实验指南归类。请核对同一行的署名与题名。
+
+## M8.6 本地测试版
+
+「档案目录」支持六段档号、分类与规则匹配。批量任务的主表仍为六列，第二张表记录分类与拆分依据。目录方案存储在本机数据库，可导出 JSON。使用手册中有配置方法及评分说明。版本化方案接口位于 /api/v1/catalog/profiles，文件名预览接口为 /api/v1/catalog/preview，目录抽样及全量共用 /api/v1/catalog/runs。
+
+## M8 本地测试版
+
+「批量运行 → 档案目录」支持标题评分、跨字号邻行合并、首页表格边线判定。「打开复核工作台」可选候选或框选原文并生成独立复核版。使用方法详见使用手册。GitHub v1.0.0 下载链接对应早期版本。
+
+在源码目录执行 install.bat 后用 .venv\Scripts\python.exe backend\desktop.py 启动。测试请进入 backend，执行 ..\.venv\Scripts\python.exe -m pytest -q 。浏览器测试使用 frontend/tests/editor.mjs。可选 OCR 环境配置见 OCR使用说明.txt。
+
+在本机框选政府公文 PDF 的文字，生成可复用的规则，批量填写 Excel 登记表和 Word 处理签。默认读取 PDF 文字层，无文字页面可选本机 OCR。字段抽取使用确定性规则。
 
 [版本记录](CHANGELOG.md) · [使用手册](使用手册.html) · [模拟样例](examples) · [发布页](https://github.com/lqx7626-create/gov-pdf-extractor/releases)
 
-[下载 Windows x64 免安装版](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/GovPDF-v1.0.0-Windows-x64.zip) · [SHA-256 校验值](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/SHA256SUMS.txt)
+[下载早期版本 v1.0.0 Windows x64 免安装版](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/GovPDF-v1.0.0-Windows-x64.zip) · [SHA-256 校验值](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/SHA256SUMS.txt)
 
 完整解压后双击「公文解析台.exe」。无需安装 Python。程序未签名，请核对来源和校验值。
 
@@ -134,11 +154,11 @@ API 使用 /api/v1 前缀。POST /rulesets/{id}/sample-run 提交 document_ids�
 
 接口均在 /api/v1 下。GET /rulesets 列出版本，POST /rulesets 创建，PUT /rulesets/{id} 以 base_version 为基准追加版本。GET /rulesets/{id} 和 GET /rulesets/{id}/export 可用 ?version=1 指定历史版本。POST /rulesets/import 导入 JSON 对象，POST /rulesets/{id}/dry-run 接收 document_id，可用同样的版本参数。
 
-规则按文字块顺序组织同行，再依字号和间距合并标题。匹配分是字号与样例的相似度，标题还考虑居中偏差与条件是否充分。分数不是正确概率。低于 80 分、候选冲突、校验失败或与已有标记不符时不返回可填值。日期当前支持阿拉伯数字年月日，默认文号格式仅覆盖常见中文机关简称加年份和序号。多页日期按全文同一区域查找。无 OCR 或模型。规则引擎使用白名单和带超时的 regex，未开放脚本。
+规则按文字块顺序组织同行，再依字号和间距合并标题。匹配分是字号与样例的相似度，标题还考虑居中偏差与条件是否充分。分数不是正确概率。低于 80 分、候选冲突、校验失败或与已有标记不符时不返回可填值。日期当前支持阿拉伯数字年月日，默认文号格式仅覆盖常见中文机关简称加年份和序号。多页日期按全文同一区域查找。规则引擎使用白名单和带超时的 regex，未开放脚本。
 
 接口 POST /api/v1/rulesets/generate 接收 document_id，使用该文档已保存标记。POST /api/v1/rulesets/draft/dry-run 接收 document_id 和 rules 数组。单样例试运行不生成填表文件。
 
-上传原件保存在 data/documents，文字与文件信息保存在 data/app.db。不会自动清除，也没有加密。请保护好整个 data 文件夹。仅供本机处理可信文件，不要对外开放服务。没有 OCR 或模型。样例为虚构内容。
+上传原件保存在 data/documents，文字与文件信息保存在 data/app.db。不会自动清除，也没有加密。请保护好整个 data 文件夹。仅供本机处理可信文件，不要对外开放服务。样例为虚构内容。
 
 ## 运行与测试
 
@@ -165,4 +185,3 @@ Set-Location backend
 前端已构建在 frontend/dist，使用者不需要 Node.js。修改前端时在 frontend 中用 Node 24、npm ci、npm run build。开发时可在后端运行后执行 npm run dev 并访问 http://127.0.0.1:5173 。开发依赖首次安装需要联网。
 
 其他 Python 3.11+ 环境可自行创建虚拟环境，再用 python -m pip install -r backend/requirements.txt 联网安装，使用 python backend/launch.py 启动。浏览器测试在 frontend 中执行 node tests/editor.mjs，需已安装 Chrome，完成 npm ci 和 npm run build，并使用项目 .venv。测试临时使用 19766 端口。本次仅测试 Windows x64 Python 3.14。
-

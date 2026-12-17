@@ -11,6 +11,7 @@ data-before-*/
 *.key
 .env*
 verify.txt
+OCR-Reader/
 node_modules/
 frontend/public/
 .venv/

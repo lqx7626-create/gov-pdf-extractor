@@ -1,0 +1,27 @@
+.review8{width:96vw;height:94vh;padding:0;border:0;border-radius:12px;background:#edf2f7;color:#19354b;overflow:hidden;font-size:14px}
+.review8[open]{display:flex;flex-direction:column}
+.review8::backdrop{background:#0d233aad}
+.review8 header{padding:14px 20px;font-size:15px;letter-spacing:0}
+.review8 header span{margin-left:auto;font-size:13px}
+.review8 button{background:white;border:1px solid #cad9e4;color:#19354b;border-radius:6px;padding:7px;margin:3px;font:inherit;cursor:pointer}
+.review8 button:disabled{opacity:.5}
+.review8 .submit8{background:#007365;color:white;border-color:#007365}
+.layout8{display:grid;grid-template-columns:minmax(145px,18%) 1fr minmax(280px,26%);min-height:0;flex:1}
+.layout8 aside{overflow:auto;background:white;padding:14px}
+.layout8 aside>button{display:block;width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere}
+.layout8 button:hover,.layout8 button[aria-pressed=true]{border-color:#17867b;background:#e1f5f1}
+.layout8 small{display:block;color:#4c6274;white-space:pre-wrap;line-height:1.5;margin-top:4px}
+.layout8 section{display:flex;flex-flow:column nowrap;align-items:stretch;text-align:center;min-width:0;min-height:0;padding:8px;margin:0}
+.paper8{overflow:auto;flex:1;user-select:none}
+.paper8 img{width:100%;display:block;pointer-events:none}
+.paper8 i{position:absolute;display:block}
+.paper8 i:hover,.paper8 .region8{background:#ffbc3444;outline:1px solid #f5ac21}
+.paper8 .green8{background:#16ad8c44;outline:2px solid #008b67}
+.layout8 fieldset{border:1px solid #adc3d2;padding:10px;margin:14px 0;min-width:0}
+.layout8 textarea,.layout8 fieldset input{width:100%;padding:8px;font:inherit;margin-bottom:6px;border:1px solid #adc3d2;border-radius:5px}
+.layout8 textarea{min-height:70px}
+.review8 [role=alert]{margin:0;padding:10px;background:#ffeddf;color:#933b16}
+.weights8{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13px}
+.weights8 label{display:flex;align-items:center;justify-content:space-between}
+.layout8 aside{display:block;min-width:0;min-height:0;border-radius:0}.layout8 section{overflow:hidden}.layout8 aside p,.catalogHelp p{color:#00695e}.review8 header{flex-shrink:0}.paper8{width:100%;min-height:0}.layout8{grid-template-rows:minmax(0,1fr)}
+.review8 .layout8 aside button[aria-pressed=true]{color:#134c43;background:#ddf4ee}.review8 .layout8 aside>label{display:block;background:none;color:#204258;padding:6px 0}.layout8 aside button small{overflow-wrap:anywhere}

@@ -1,9 +1,10 @@
 # 许可与对应源码
 
-公文解析台 v1.0.0 的项目代码采用 GNU Affero General Public License 第 3 版（SPDX 标识 AGPL-3.0-only）。完整条款见 [LICENSE](LICENSE)。软件按现状提供，无任何担保。第三方组件保留各自的版权和许可。
+公文解析台的项目代码采用 GNU Affero General Public License 第 3 版（SPDX 标识 AGPL-3.0-only）。完整条款见 [LICENSE](LICENSE)。软件按现状提供，无任何担保。第三方组件保留各自的版权和许可。
 
-- [项目代码、构建脚本和测试](https://github.com/lqx7626-create/gov-pdf-extractor/tree/v1.0.0)
-- [下载本版对应源码](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/GovPDF-v1.0.0-source.zip)
+- [M9.6 项目代码、构建脚本和测试](https://github.com/lqx7626-create/gov-pdf-extractor/tree/main)
+- [v1.0.0 项目代码、构建脚本和测试](https://github.com/lqx7626-create/gov-pdf-extractor/tree/v1.0.0)
+- [下载 v1.0.0 对应源码](https://github.com/lqx7626-create/gov-pdf-extractor/releases/download/v1.0.0/GovPDF-v1.0.0-source.zip)
 - [PyMuPDF 1.26.7 源码](https://github.com/pymupdf/PyMuPDF/tree/1.26.7)
 - [MuPDF 1.26.12 源码](https://github.com/ArtifexSoftware/mupdf/tree/1.26.12)
 

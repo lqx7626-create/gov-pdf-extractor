@@ -1,4 +1,4 @@
-export type Span={id:number;text:string;font:string;size:number;flags:number;bbox:number[];block_no:number;line_no:number}
+export type Span={ocr_score?:number|null;id:number;text:string;font:string;size:number;flags:number;bbox:number[];block_no:number;line_no:number}
 export type Box=number[]
 export type Picked={bbox:Box;span_ids:number[]}
 export const clamp=(n:number,max=1)=>Math.max(0,Math.min(n,max))

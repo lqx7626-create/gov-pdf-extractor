@@ -136,9 +136,10 @@ def baseline(rows):
 
 
 def source(group):
+    scores=[s.ocr_score for s in group if getattr(s,"ocr_score",None) is not None]
     boxes=[s.bbox for s in group]
     x,y,z,w=zip(*boxes)
-    return dict(page=group[0].page,bbox=[min(x),min(y),max(z),max(w)],
+    return dict(**({"engine":"PP-OCRv5_mobile","ocr_score":min(scores)} if scores else {}),page=group[0].page,bbox=[min(x),min(y),max(z),max(w)],
                 text="".join(s.text for s in group),span_ids=[s.id for s in group],
                 size=max(s.size for s in group),bold=any(s.flags & 16 for s in group))
 
@@ -271,7 +272,7 @@ def evaluate(rule, rows, count, base, previous):
         prev=bundles[-1][-1] if bundles else None
         if prev and prev["page"]==line["page"] and rule.merge=="bbox_neighbor" and (
             -.004<=line["bbox"][1]-prev["bbox"][3]<=rule.gap and
-            abs(line["size"]-prev["size"])<=.6 and len(bundles[-1])<rule.max_lines):
+            (abs(line["size"]-prev["size"])<=.6 or (fixed and rule.field=="main_title" and abs(line["offset"]-prev["offset"])<=.075)) and len(bundles[-1])<rule.max_lines):
             bundles[-1].append(line)
         else:
             bundles.append([line])
@@ -292,6 +293,7 @@ def evaluate(rule, rows, count, base, previous):
             score-=min(.25,first["offset"])
             if not enabled and not anchor:
                 score-=.25
+        score=min(score,min(s.get("ocr_score",1) for s in bundle))
         result["candidates"].append(dict(raw=raw,value=value,sources=bundle,
                                           confidence=round(max(0,score),3)))
     candidates=result["candidates"]
@@ -305,6 +307,8 @@ def evaluate(rule, rows, count, base, previous):
     result["confidence"]=winner["confidence"]
     if any(c["raw"]!=winner["raw"] and c["confidence"]>=winner["confidence"]-.1 for c in candidates[1:]):
         return dict(result,status="conflict",message="存在多个不同且分数相近的候选，请复核")
+    if any(s.get("ocr_score",1)<.90 for s in winner["sources"]):
+        return dict(result,status="review",message="OCR 行识别分低于 90%，请核对原件")
     if winner["value"] is None or winner["confidence"]<.8:
         return dict(result,status="review",message="字段类型、长度、选项或日期校验失败" if winner["value"] is None else "匹配分数低于 80%")
     return dict(result,**winner,status="matched",message="命中")

@@ -40,6 +40,9 @@ def create_app(data: Path = ROOT / "data"):
     files.mkdir(parents=True, exist_ok=True)
     engine = create_engine(URL.create("sqlite", database=str(data / "app.db")),poolclass=NullPool)
     Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        if "ocr_score" not in {r[1] for r in conn.exec_driver_sql("PRAGMA table_info(spans)")}:
+            conn.exec_driver_sql("ALTER TABLE spans ADD COLUMN ocr_score FLOAT")
     from .batch import Batch
     batch=Batch(engine,data)
     @asynccontextmanager
@@ -70,6 +73,8 @@ def create_app(data: Path = ROOT / "data"):
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(request, exc):
+        if "/catalog/" in request.url.path:
+            return JSONResponse({"detail":"请检查方案、字段顺序、分隔符、权重、候选规则和抽样数量"},422)
         if "/runs" in request.url.path or "sample-run" in request.url.path:
             return JSONResponse({"detail":"请检查文件选择、抽样数量、规则版本及模板"},422)
         if "/templates" in request.url.path:
@@ -192,6 +197,8 @@ def create_app(data: Path = ROOT / "data"):
     from .excel import register_excel
     register_excel(api, session, lookup, data)
     batch.register(api,session,lookup,parse)
+    from . import ocr
+    ocr.register(api,session,lookup,files,DocumentInfo)
     app.include_router(api)
     @app.get("/guide")
     def guide():

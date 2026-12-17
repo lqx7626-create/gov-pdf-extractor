@@ -20,7 +20,7 @@ export function Library({draft,load}:Props){
   const current=draft?.saved
   const dirty=draft&&(!current||current.snapshot!==JSON.stringify(draft.rules)||name.trim()!==current.name)
   const historic=current&&items.some(e=>e.id===current.id&&e.version>current.version)
-  useEffect(()=>{request().then(list).catch(e=>report(String(e)))},[])
+  useEffect(()=>{const refresh=()=>{request().then(list).catch(e=>report(String(e)))};refresh();window.addEventListener('librarychange',refresh);return ()=>window.removeEventListener('librarychange',refresh)},[])
   useEffect(()=>{rename(current?.name||'');report('')},[draft?.origin,current])
   useEffect(()=>{
     if(!dirty)return

@@ -17,6 +17,7 @@ from pydantic import Field, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from . import catalog,review,routing
 from .excel import Config, workbook, check, write_row, review_book, transform, reject
 from .word import WordTemplate
 from .library import latest, Package
@@ -50,6 +51,14 @@ class Selection(Strict):
         return self
 
 
+class Catalog(Selection):
+    options:routing.Options|None=None
+    threshold: int=Field(default=85,ge=65,le=100)
+    weights: dict[str,int] | None=None
+    rule_version: Literal[1]=1
+    n: int | None = Field(default=None,ge=1,le=500)
+
+
 class Full(Selection):
     ruleset_id: str
 
@@ -72,7 +81,7 @@ def statistics(r):
 
 def brief(r):
     snap=r.snapshot
-    return dict(id=r.id,name=r.name,kind=r.kind,status=r.status,total=r.total,
+    return dict(parent=snap.get("parent"),id=r.id,name=r.name,kind=r.kind,status=r.status,total=r.total,
                 completed=r.completed,failed=r.failed,current=r.current,created=r.created,
                 finished=r.finished,stats=statistics(r),summary=r.summary,rule_name=snap["rules"]["name"],
                 rule_version=snap["rules"]["version"],template=snap["template"].get("name"),
@@ -118,18 +127,37 @@ class Batch:
     def create(self,db,body,rule_id,n=None):
         if n and n>len(body.document_ids):
             reject("抽样数量不能超过所选文件数")
-        package=latest(db,rule_id,body.rule_version).payload
+        is_catalog=isinstance(body,Catalog)
+        package=catalog.preset() if is_catalog else latest(db,rule_id,body.rule_version).payload
+        if is_catalog:
+            package["threshold"]=body.threshold
+            if body.weights is not None:
+                if set(body.weights)!=set(catalog.WEIGHTS) or not all(0<=v<=100 for v in body.weights.values()) or not sum(body.weights.values()):
+                    reject("标题权重不合法")
+                package["weights"]=body.weights
+            settings=body.options or routing.Options(threshold=body.threshold,weights=body.weights)
+            package["routing"]=settings.model_dump(by_alias=True)
+            package["threshold"]=settings.threshold
+            if settings.weights:package["weights"]=settings.weights
         tpl={}
         if body.template_id:
             t=db.get(FillTemplate,body.template_id)
             if not t or t.archived or t.version!=body.template_version:
                 reject("模板已更新或归档，请重新选择")
-            cfg=Config.model_validate(t.config)
+            if is_catalog:
+                if t.target_type!="excel":
+                    reject("目录模式仅支持 Excel")
+                _,cfg=catalog.template((self.data/"templates"/t.id).read_bytes())
+            else:
+                cfg=Config.model_validate(t.config)
             keys={f["key"] for f in package["fields"]}
             if not cfg.mappings or any(m.field not in keys for m in cfg.mappings):
                 reject("模板未配置映射或当前规则缺少目标字段")
             tpl=dict(id=t.id,version=t.version,name=t.name,sha256=t.sha256,
-                     target_type=t.target_type,config=t.config)
+                     target_type=t.target_type,config=cfg.model_dump())
+        elif is_catalog:
+            _,cfg=catalog.template()
+            tpl=dict(name="内置六列目录",target_type="excel",config=cfg.model_dump())
         docs={d.id:dict(id=d.id,name=d.original_name,sha256=d.sha256,marks={}) for d in
               db.scalars(select(Document).where(Document.id.in_(body.document_ids)))}
         if len(docs)!=len(body.document_ids):
@@ -138,6 +166,8 @@ class Batch:
             docs[m.document_id]["marks"][m.field]=m.span_ids
         snap=dict(ruleset_id=rule_id,rules=package,template=tpl,
                   documents=[docs[k] for k in body.document_ids])
+        if is_catalog:
+            snap["catalog"]=True
         return self.enqueue(db,snap,body.name,n)
 
     def enqueue(self,db,snap,name,n=None):
@@ -169,7 +199,8 @@ class Batch:
                 if not moved.rowcount:
                     return
                 r=fetch(db,rid)
-                rules=Package.model_validate(r.snapshot["rules"]).rules
+                archive=r.snapshot.get("catalog",False)
+                rules=[] if archive else Package.model_validate(r.snapshot["rules"]).rules
                 positions=db.scalars(select(RunItem.position).filter_by(run_id=rid,status="pending")
                                      .order_by(RunItem.position)).all()
                 for pos in positions:
@@ -185,7 +216,23 @@ class Batch:
                         if doc.status not in ("ready","no_text"):
                             doc=self.parse(doc.id,db)
                         marks={key:SimpleNamespace(span_ids=ids) for key,ids in source["marks"].items()}
-                        results=execute(rules,spans(db,doc),doc.page_count,marks)
+                        if r.snapshot.get("parent"):
+                            results=review.revised(db,r.snapshot,source)
+                        elif archive:
+                            rows=spans(db,doc)
+                            preset=r.snapshot["rules"]
+                            results=catalog.extract(doc,rows,preset,self.data/"documents"/doc.id)
+                            if "routing" in preset:
+                                settings=preset["routing"]
+                                # Classify once before applying non-teaching type-specific weights.
+                                if settings.get("scoring") and settings.get("mode","auto")=="auto":
+                                    kind,_=routing.classify([s for s in rows if s.page==1],{v["field"]:v for v in results},"auto")
+                                    if kind in settings["scoring"] and kind not in routing.TEACHING:
+                                        results=catalog.extract(doc,rows,dict(preset,score_kind=kind),self.data/"documents"/doc.id)
+                                        next(v for v in results if v["field"]=="main_title")["scored_kind"]=kind
+                                routing.route(doc,rows,results,settings)
+                        else:
+                            results=execute(rules,spans(db,doc),doc.page_count,marks)
                         item.results=results
                         item.status="ready"
                     except Exception as exc:
@@ -193,8 +240,8 @@ class Batch:
                         item.status="failed"
                         item.error=problem(exc)
                         r.failed+=1
-                        item.results=[dict(field=rule.field,status="error",value=None,message=item.error,
-                                           sources=[],candidates=[],confidence=0) for rule in rules]
+                        item.results=[dict(field=field,status="error",value=None,message=item.error,
+                                           sources=[],candidates=[],confidence=0) for field in r.stats]
                     counts={k:dict(v) for k,v in r.stats.items()}
                     for result in item.results:
                         counts[result["field"]][result["status"]]+=1
@@ -240,7 +287,12 @@ class Batch:
         outputs=[]
         review=[]
         written=errors=0
-        if t:
+        if snap.get("catalog") and not t.get("id"):
+            raw=None
+            cfg=Config.model_validate(t["config"])
+            aggregate=True
+            word=False
+        elif t:
             raw=(self.data/"templates"/t["id"]).read_bytes()
             if sha256(raw).hexdigest()!=t["sha256"]:
                 reject("模板文件已改变")
@@ -250,8 +302,9 @@ class Batch:
         else:
             aggregate=False
         if aggregate:
-            book=workbook(raw)
+            book=catalog.template()[0] if raw is None else workbook(raw)
             sheet=check(book,cfg)
+            report=routing.report_sheet(book) if snap.get("catalog") and "routing" in snap["rules"] else None
         positions=db.scalars(select(RunItem.position).filter_by(run_id=r.id).order_by(RunItem.position)).all()
         with (folder/FILES["results"]).open("w",encoding="utf8") as results, \
              (folder/FILES["trace"]).open("w",encoding="utf8") as trace:
@@ -267,6 +320,8 @@ class Batch:
                 base=dict(filename=item.filename,document_id=item.document_id,position=pos,
                           sha256=snap["documents"][pos]["sha256"])
                 indexed={v["field"]:v for v in item.results}
+                if aggregate and report is not None:
+                    routing.write_report(report,item,indexed,i+2)
                 records=[]
                 if t and (aggregate or item.status!="failed"):
                     name="公文汇总.xlsx" if aggregate else f"{i+1:03}_{item.document_id[:10]}"+(".docx" if word else ".xlsx")
@@ -280,6 +335,8 @@ class Batch:
                                 book=workbook(raw)
                                 sheet=check(book,cfg)
                             write_row(sheet,cfg,i if aggregate else 0,indexed,meta,records)
+                            if snap.get("catalog"):
+                                catalog.decorate(sheet,cfg.start_row+i,records)
                         if not aggregate:
                             book.save(folder/name)
                             outputs.append(name)
@@ -330,11 +387,17 @@ class Batch:
 
     def register(self,api,session,lookup,parse):
         self.lookup=lookup
+        routing.register(api,session)
         self.parse=parse
+        review.register(self,api,session)
 
         @api.post("/rulesets/{id}/sample-run",status_code=202)
         def sample(id:str,body:Sample,db=Depends(session)):
             return self.create(db,body,id,body.n)
+
+        @api.post("/catalog/runs",status_code=202)
+        def archive(body:Catalog,db=Depends(session)):
+            return self.create(db,body,"catalog-v1",body.n)
 
         @api.post("/runs",status_code=202)
         def full(body:Full,db=Depends(session)):

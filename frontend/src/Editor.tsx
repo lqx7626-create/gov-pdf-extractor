@@ -136,7 +136,7 @@ export function Editor({id,page,rows,go,name,count,draft,update}:Props){
         onPointerUp={up} onPointerCancel={reset}>
         <Canvas pdf={pdf} page={page}/>
         {rows.map(s=><i key={s.id} data-span={s.id} className={selected.includes(s)?'hot chosen':'hot'}
-          title={s.text+' · '+s.size+' pt · '+s.font} style={style(s.bbox)}/>)}
+          title={s.text+' · '+s.size+' pt · '+s.font+(s.ocr_score==null?'':' · 识别分 '+(s.ocr_score*100).toFixed(1)+'%')} style={style(s.bbox)}/>)}
         {!marking&&trial&&<Highlights fields={fields} results={trial.results} page={page} count={count} inspect={(f,i)=>inspect([f,i])}/>}
         {marking&&marks.filter(m=>m.page===page).map(m=><div key={m.field} className="marked" style={style(m.bbox)}>
           <em>{fields[m.field]}</em></div>)}

@@ -39,6 +39,7 @@ class PageSpan(Base):
     span_no = Column(Integer)
     text = Column(String)
     size = Column(Float)
+    ocr_score = Column(Float, nullable=True)
     font = Column(String)
     flags = Column(Integer)
     bbox = Column(JSON)
@@ -119,3 +120,12 @@ class RunItem(Base):
     error = Column(String, default="")
     results = Column(JSON, default=list)
 
+
+class Profile(Base):
+    __tablename__ = "catalog_profiles"
+    id = Column(String,primary_key=True)
+    name = Column(String,nullable=False)
+    version = Column(Integer,nullable=False)
+    created = Column(String,nullable=False)
+    content = Column(JSON,nullable=False)
+    __table_args__ = (UniqueConstraint("name","version"),)

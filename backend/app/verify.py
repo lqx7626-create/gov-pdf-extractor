@@ -62,15 +62,47 @@ def verify(home,server_type):
                         else:
                             assert "信息公开" in load_workbook(BytesIO(z.read("公文汇总.xlsx"))).active["A5"].value
                     report.append("Word 24/24" if word else "PDF + rules + Excel 2/2")
+                plan=post("catalog/profiles",json=dict(name="分类测试",options=dict(pool=[dict(package=pkg)])))
+                opts=get("catalog/profiles/"+plan["id"]).json()["options"]
+                cat=post("catalog/runs",json=dict(document_ids=docs,options=opts))
+                query="runs/"+cat["id"]
+                for _ in range(300):
+                    state=get(query).json()
+                    if state["status"]=="completed":
+                        break
+                    time.sleep(.1)
+                with ZipFile(BytesIO(get(query+"/download").content)) as z:
+                    sheet=load_workbook(BytesIO(z.read("公文汇总.xlsx"))).active
+                    assert sheet.parent["分类与档号"]["J2"].value
+                    assert sheet["A2"].value.startswith("11_") and sheet["F3"].value==1
+                revised=post(query+"/revise",json={"edits":[dict(position=0,field="main_title",value="复核测试")]})
+                result="runs/"+revised["id"]
+                for _ in range(300):
+                    if get(result).json()["status"]=="completed":
+                        break
+                    time.sleep(.1)
+                with ZipFile(BytesIO(get(result+"/download").content)) as z:
+                    assert load_workbook(BytesIO(z.read("公文汇总.xlsx"))).active["D2"].value=="复核测试"
+                report.append("Archive catalog + file metadata + revision")
+                if (home/"OCR-Reader").is_dir():
+                    p=next((sample/"pdf").glob("13_*"))
+                    uid=post("documents",files={"file":(p.name,p.read_bytes())})["id"]
+                    path="documents/"+uid
+                    assert post(path+"/spans")["status"]=="no_text"
+                    response=c.post(path+"/ocr",timeout=240)
+                    assert response.is_success,response.text
+                    rows=get(path+"/spans").json()["spans"]
+                    assert any("办公室" in s["text"] and s["ocr_score"] for s in rows)
+                    report.append("PP-OCRv5 local scan + bbox: "+str(len(rows)))
             service.stop()
             backup(data,folder/"snapshot.zip")
             old=restore(data,folder/"snapshot.zip")
             assert (old/"app.db").is_file()
             with httpx.Client(base_url=service.start()+"api/v1/",timeout=30,trust_env=False) as c:
-                assert len(get("runs").json())==2
+                assert len(get("catalog/profiles").json())==1
+                assert len(get("runs").json())==4
                 assert get(endpoint+"/download").content.startswith(b"PK")
             report.append("backup + restore + restart")
         finally:
             service.stop()
     (home/"verify.txt").write_text("\n".join(report+["PASS"]),encoding="utf8")
-
